@@ -5,7 +5,7 @@
   right: 0;
   margin: 0 auto;
   width: fit-content;
-  background: white;
+  background: var(--card-bg);
   color: var(--text);
   font-weight: 700;
   font-size: 0.85rem;

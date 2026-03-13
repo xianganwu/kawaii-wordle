@@ -6,6 +6,8 @@ export interface Stats {
   gamesPlayed: number;
   gamesWon: number;
   lastPlayedDate: string;
+  guessDistribution: number[];
+  lastWinTurn: number | null;
 }
 
 function todayStr(): string {
@@ -18,10 +20,17 @@ function yesterdayStr(): string {
   return d.toISOString().slice(0, 10);
 }
 
+const DEFAULT_DISTRIBUTION = [0, 0, 0, 0, 0, 0];
+
 export function loadStats(): Stats {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as Stats;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Stats;
+      if (!parsed.guessDistribution) parsed.guessDistribution = [...DEFAULT_DISTRIBUTION];
+      if (parsed.lastWinTurn === undefined) parsed.lastWinTurn = null;
+      return parsed;
+    }
   } catch {
     // corrupted data, reset
   }
@@ -31,6 +40,8 @@ export function loadStats(): Stats {
     gamesPlayed: 0,
     gamesWon: 0,
     lastPlayedDate: '',
+    guessDistribution: [...DEFAULT_DISTRIBUTION],
+    lastWinTurn: null,
   };
 }
 
@@ -38,7 +49,7 @@ function saveStats(stats: Stats): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
 }
 
-export function recordWin(): Stats {
+export function recordWin(turn: number): Stats {
   const stats = loadStats();
   const today = todayStr();
 
@@ -46,6 +57,8 @@ export function recordWin(): Stats {
 
   stats.gamesPlayed++;
   stats.gamesWon++;
+  stats.guessDistribution[turn - 1]++;
+  stats.lastWinTurn = turn;
 
   if (stats.lastPlayedDate === yesterdayStr()) {
     stats.currentStreak++;
@@ -68,6 +81,7 @@ export function recordLoss(): Stats {
 
   stats.gamesPlayed++;
   stats.currentStreak = 0;
+  stats.lastWinTurn = null;
   stats.lastPlayedDate = today;
 
   saveStats(stats);

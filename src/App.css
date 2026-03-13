@@ -45,6 +45,7 @@
   align-items: flex-end;
   gap: 16px;
   padding: 4px 0;
+  position: relative;
 }
 
 @media (max-height: 700px) {

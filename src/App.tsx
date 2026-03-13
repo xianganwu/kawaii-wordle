@@ -13,28 +13,35 @@ import { Sparkles } from './components/Sparkles';
 import { Confetti } from './components/Confetti';
 import { Toast } from './components/Toast';
 import { VictoryOverlay } from './components/VictoryOverlay';
+import { StatsModal } from './components/StatsModal';
+import { useDarkMode } from './components/useDarkMode';
+import { SpeechBubble } from './components/SpeechBubble';
+import { useSpeechBubble } from './components/useSpeechBubble';
 import './components/Characters.css';
 import './App.css';
 
 function App() {
   const { toast, showToast } = useToast();
+  const { dark, toggleDark } = useDarkMode();
   const { muted, toggleMute, play } = useSound();
   const { guesses, currentGuess, gameState, handleKey, shakeRow, revealRow, revealTiles, letterMap } =
     useWordle(showToast);
 
-  const mood = useCharacterMood(guesses, currentGuess, gameState, revealRow);
-
   const [stats, setStats] = useState<Stats>(loadStats);
+  const mood = useCharacterMood(guesses, currentGuess, gameState, revealRow);
+  const bubble = useSpeechBubble(guesses, gameState, stats, shakeRow);
+
   const [showVictory, setShowVictory] = useState(false);
+  const [showStats, setShowStats] = useState(false);
 
   // Record stats
   useEffect(() => {
     if (gameState.status === 'won') {
-      setStats(recordWin());
+      setStats(recordWin(gameState.turn));
     } else if (gameState.status === 'lost') {
       setStats(recordLoss());
     }
-  }, [gameState.status]);
+  }, [gameState]);
 
   // Victory overlay after delay
   useEffect(() => {
@@ -95,14 +102,21 @@ function App() {
         <VictoryOverlay
           turn={gameState.turn}
           guesses={guesses}
-          onClose={() => setShowVictory(false)}
+          onClose={() => {
+            setShowVictory(false);
+            setShowStats(true);
+          }}
         />
+      )}
+      {showStats && (
+        <StatsModal stats={stats} onClose={() => setShowStats(false)} />
       )}
 
       <div className="app">
         <div className="app-top">
-          <Header stats={stats} muted={muted} onToggleMute={toggleMute} />
+          <Header stats={stats} muted={muted} onToggleMute={toggleMute} dark={dark} onToggleDark={toggleDark} onShowStats={() => setShowStats(true)} />
           <div className="characters">
+            {bubble && <SpeechBubble key={bubble.id} message={bubble.message} side={bubble.side} id={bubble.id} />}
             <KawaiiPuffin mood={mood} />
             <KawaiiMoose mood={mood} />
           </div>
@@ -115,6 +129,8 @@ function App() {
             currentGuess={currentGuess}
             shakeRow={shakeRow}
             revealRow={revealRow}
+            revealTiles={revealTiles}
+            isWinningReveal={revealTiles != null && revealTiles.every((t) => t.state === 'correct')}
           />
         </div>
 

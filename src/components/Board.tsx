@@ -8,9 +8,11 @@ interface BoardProps {
   currentGuess: string;
   shakeRow: boolean;
   revealRow: number | null;
+  revealTiles?: EvaluatedTile[] | null;
+  isWinningReveal?: boolean;
 }
 
-export function Board({ guesses, currentGuess, shakeRow, revealRow }: BoardProps) {
+export function Board({ guesses, currentGuess, shakeRow, revealRow, revealTiles, isWinningReveal }: BoardProps) {
   const rows: React.ReactNode[] = [];
 
   for (let r = 0; r < MAX_GUESSES; r++) {
@@ -23,8 +25,24 @@ export function Board({ guesses, currentGuess, shakeRow, revealRow }: BoardProps
           ))}
         </div>,
       );
-    } else if (r === guesses.length && revealRow === r) {
+    } else if (r === guesses.length && revealRow === r && revealTiles) {
       // Row being revealed (flip animation)
+      rows.push(
+        <div className="board-row" key={r}>
+          {revealTiles.map((tile, i) => (
+            <Tile
+              key={i}
+              letter={tile.letter}
+              state={tile.state}
+              reveal
+              delay={i * 300}
+              victoryDelay={isWinningReveal ? i * 100 : undefined}
+            />
+          ))}
+        </div>,
+      );
+    } else if (r === guesses.length && revealRow === r) {
+      // Reveal row without tile data (fallback)
       const letters = currentGuess.split('');
       rows.push(
         <div className="board-row" key={r}>

@@ -10,7 +10,7 @@
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text);
-  background: white;
+  background: var(--tile-bg);
   transition: transform 0.1s ease;
   user-select: none;
 }
@@ -40,25 +40,35 @@
 }
 
 .tile.reveal {
-  animation: flip 0.5s ease forwards;
+  animation: flip 0.6s ease forwards;
 }
 
 .tile.correct {
   background: var(--correct);
   border-color: var(--correct);
-  color: #3d6e3d;
+  color: var(--correct-text);
 }
 
 .tile.present {
   background: var(--present);
   border-color: var(--present);
-  color: #7a6520;
+  color: var(--present-text);
 }
 
 .tile.absent {
   background: var(--absent);
   border-color: var(--absent);
-  color: #6b5a60;
+  color: var(--absent-text);
+}
+
+/* Correct tile gets a celebratory bounce after reveal */
+.tile.correct.bounce {
+  animation: tile-bounce 0.5s ease;
+}
+
+/* Victory row wave: staggered bounce on winning row */
+.tile.victory-bounce {
+  animation: victory-wave 0.6s ease;
 }
 
 @keyframes pop {
@@ -68,8 +78,24 @@
 }
 
 @keyframes flip {
-  0% { transform: rotateX(0deg); }
-  45% { transform: rotateX(90deg); }
-  55% { transform: rotateX(90deg); }
-  100% { transform: rotateX(0deg); }
+  0% { transform: scale(1) rotateX(0deg); }
+  15% { transform: scale(1.08) rotateX(0deg); }
+  30% { transform: scale(1) rotateX(0deg); }
+  50% { transform: scale(1) rotateX(90deg); }
+  60% { transform: scale(1) rotateX(90deg); }
+  100% { transform: scale(1) rotateX(0deg); }
+}
+
+@keyframes tile-bounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.15); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+@keyframes victory-wave {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-14px); }
+  60% { transform: translateY(3px); }
+  100% { transform: translateY(0); }
 }
