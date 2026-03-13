@@ -1,0 +1,75 @@
+.tile {
+  width: clamp(48px, 13vw, 62px);
+  height: clamp(48px, 13vw, 62px);
+  border: 2px solid var(--tile-border);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text);
+  background: white;
+  transition: transform 0.1s ease;
+  user-select: none;
+}
+
+/* Shrink tiles on short screens (iPhone SE, mini) */
+@media (max-height: 700px) {
+  .tile {
+    width: clamp(40px, 12vw, 52px);
+    height: clamp(40px, 12vw, 52px);
+    border-radius: 10px;
+    font-size: clamp(1.1rem, 4vw, 1.4rem);
+  }
+}
+
+@media (max-height: 600px) {
+  .tile {
+    width: clamp(34px, 10vw, 44px);
+    height: clamp(34px, 10vw, 44px);
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+}
+
+.tile.filled {
+  border-color: var(--accent);
+  animation: pop 0.1s ease;
+}
+
+.tile.reveal {
+  animation: flip 0.5s ease forwards;
+}
+
+.tile.correct {
+  background: var(--correct);
+  border-color: var(--correct);
+  color: #3d6e3d;
+}
+
+.tile.present {
+  background: var(--present);
+  border-color: var(--present);
+  color: #7a6520;
+}
+
+.tile.absent {
+  background: var(--absent);
+  border-color: var(--absent);
+  color: #6b5a60;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes flip {
+  0% { transform: rotateX(0deg); }
+  45% { transform: rotateX(90deg); }
+  55% { transform: rotateX(90deg); }
+  100% { transform: rotateX(0deg); }
+}

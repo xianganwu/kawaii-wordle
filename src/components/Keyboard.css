@@ -1,0 +1,81 @@
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  max-width: 484px;
+  padding: 0 2px;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+
+.key {
+  height: clamp(42px, 9vw, 56px);
+  min-width: clamp(26px, 7vw, 36px);
+  border: none;
+  border-radius: 10px;
+  background: var(--key-bg);
+  color: var(--text);
+  font-size: clamp(0.75rem, 2.5vw, 0.95rem);
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  transition: background 0.15s, transform 0.1s;
+  box-shadow: 0 2px 4px var(--shadow);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.key:active {
+  transform: scale(0.93);
+}
+
+.key.wide {
+  min-width: clamp(48px, 11vw, 68px);
+  font-size: clamp(0.6rem, 1.8vw, 0.75rem);
+}
+
+@media (max-height: 700px) {
+  .key {
+    height: clamp(38px, 8vw, 46px);
+    border-radius: 8px;
+  }
+  .keyboard {
+    gap: 4px;
+  }
+  .keyboard-row {
+    gap: 3px;
+  }
+}
+
+@media (max-height: 600px) {
+  .key {
+    height: 34px;
+    border-radius: 7px;
+  }
+}
+
+.key.correct {
+  background: var(--correct);
+  color: #3d6e3d;
+}
+
+.key.present {
+  background: var(--present);
+  color: #7a6520;
+}
+
+.key.absent {
+  background: var(--absent);
+  color: #6b5a60;
+  opacity: 0.7;
+}
