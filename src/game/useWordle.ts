@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getDailyWord, isValidWord, MAX_GUESSES, WORD_LENGTH } from './words';
 
 export type LetterState = 'correct' | 'present' | 'absent';
@@ -75,6 +75,13 @@ export function useWordle(onReject?: (msg: string) => void) {
   const [shakeRow, setShakeRow] = useState(false);
   const [revealRow, setRevealRow] = useState<number | null>(null);
   const [revealTiles, setRevealTiles] = useState<EvaluatedTile[] | null>(null);
+  const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (revealTimeoutRef.current !== null) clearTimeout(revealTimeoutRef.current);
+    };
+  }, []);
 
   const letterMap = buildLetterMap(guesses);
 
@@ -105,7 +112,8 @@ export function useWordle(onReject?: (msg: string) => void) {
 
         setRevealTiles(evaluated);
         setRevealRow(guesses.length);
-        setTimeout(() => {
+        revealTimeoutRef.current = setTimeout(() => {
+          revealTimeoutRef.current = null;
           setGuesses((prev) => [...prev, evaluated]);
           setCurrentGuess('');
           setRevealRow(null);

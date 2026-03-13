@@ -1,3 +1,5 @@
+import VALID_GUESSES from './validGuesses';
+
 const WORDS: readonly string[] = [
   'apple', 'beach', 'bliss', 'bloom', 'brave',
   'bunny', 'charm', 'chase', 'cheek', 'cloud',
@@ -51,8 +53,10 @@ export function getDailyWord(): string {
   return WORDS[getDayIndex()];
 }
 
+const VALID_WORD_SET: ReadonlySet<string> = new Set([...WORDS, ...VALID_GUESSES]);
+
 export function isValidWord(word: string): boolean {
-  return WORDS.includes(word.toLowerCase());
+  return VALID_WORD_SET.has(word.toLowerCase());
 }
 
 export const WORD_LENGTH = 5;

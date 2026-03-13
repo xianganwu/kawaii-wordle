@@ -33,14 +33,20 @@ export function VictoryOverlay({ turn, guesses, onClose }: VictoryOverlayProps) 
 
   const handleShare = () => {
     const text = `Kawaii Wordle ${turn}/6\n\n${emojiGrid}`;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      },
+      () => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      },
+    );
   };
 
   return (
-    <div className="victory-overlay" onClick={onClose}>
+    <div className="victory-overlay" role="dialog" aria-modal="true" aria-label="Victory" onClick={onClose}>
       <div className="victory-card" onClick={(e) => e.stopPropagation()}>
         <div className="victory-characters">
           <KawaiiPuffin mood={mood} />

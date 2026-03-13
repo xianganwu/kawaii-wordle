@@ -15,27 +15,34 @@ export type SoundName =
 
 export function playSound(name: SoundName): void {
   const ac = getCtx();
-  if (ac.state === 'suspended') ac.resume();
 
-  switch (name) {
-    case 'keyPress':
-      playSine(ac, 800, 0.04, 0.15);
-      break;
-    case 'correctReveal':
-      playSweep(ac, 400, 800, 0.15, 0.2);
-      break;
-    case 'presentReveal':
-      playSine(ac, 500, 0.1, 0.15);
-      break;
-    case 'absentReveal':
-      playSine(ac, 200, 0.08, 0.1);
-      break;
-    case 'winJingle':
-      playArpeggio(ac);
-      break;
-    case 'invalidWord':
-      playTriangle(ac, 150, 0.2, 0.15);
-      break;
+  const play = () => {
+    switch (name) {
+      case 'keyPress':
+        playSine(ac, 800, 0.04, 0.15);
+        break;
+      case 'correctReveal':
+        playSweep(ac, 400, 800, 0.15, 0.2);
+        break;
+      case 'presentReveal':
+        playSine(ac, 500, 0.1, 0.15);
+        break;
+      case 'absentReveal':
+        playSine(ac, 200, 0.08, 0.1);
+        break;
+      case 'winJingle':
+        playArpeggio(ac);
+        break;
+      case 'invalidWord':
+        playTriangle(ac, 150, 0.2, 0.15);
+        break;
+    }
+  };
+
+  if (ac.state === 'suspended') {
+    void ac.resume().then(play);
+  } else {
+    play();
   }
 }
 

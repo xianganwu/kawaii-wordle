@@ -64,6 +64,11 @@
   }
 }
 
+.key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .key.correct {
   background: var(--correct);
   color: #3d6e3d;
