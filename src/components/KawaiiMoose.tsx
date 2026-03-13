@@ -1,18 +1,13 @@
-import type { GameState } from '../game/useWordle';
+import type { CharacterMood } from '../game/useCharacterMood';
 
 interface KawaiiMooseProps {
-  gameState: GameState;
+  mood: CharacterMood;
 }
 
-export function KawaiiMoose({ gameState }: KawaiiMooseProps) {
-  const mood = gameState.status;
-
-  const animationClass =
-    mood === 'won' ? 'celebrate' : mood === 'lost' ? 'sad' : 'idle';
-
+export function KawaiiMoose({ mood }: KawaiiMooseProps) {
   return (
     <svg
-      className={`character ${animationClass}`}
+      className={`character ${mood}`}
       width="90"
       height="90"
       viewBox="0 0 90 90"
@@ -47,12 +42,27 @@ export function KawaiiMoose({ gameState }: KawaiiMooseProps) {
       <circle cx="55" cy="44" r="5.5" fill="white" />
       <circle cx="55" cy="44" r="3" fill="#2d2d2d" />
       <circle cx="56.5" cy="42.5" r="1" fill="white" />
-      {/* Sparkle eyes on win */}
-      {mood === 'won' && (
+      {/* Star eyes on celebrate/excited */}
+      {(mood === 'celebrate' || mood === 'excited' || mood === 'dance') && (
         <>
           <text x="35" y="48" fontSize="9" textAnchor="middle">&#x2728;</text>
           <text x="55" y="48" fontSize="9" textAnchor="middle">&#x2728;</text>
         </>
+      )}
+      {/* Disappointed: half-closed eyes */}
+      {mood === 'disappointed' && (
+        <>
+          <ellipse cx="35" cy="42" rx="5.5" ry="3" fill="#9B7653" opacity="0.7" />
+          <ellipse cx="55" cy="42" rx="5.5" ry="3" fill="#9B7653" opacity="0.7" />
+        </>
+      )}
+      {/* Curious: raised eyebrow */}
+      {mood === 'curious' && (
+        <line x1="52" y1="35" x2="59" y2="37" stroke="#5a3d2e" strokeWidth="2" strokeLinecap="round" />
+      )}
+      {/* Nervous: sweat drop */}
+      {mood === 'nervous' && (
+        <path d="M68 34 Q70 38 68 42 Q66 38 68 34Z" fill="#89CFF0" opacity="0.8" />
       )}
       {/* Nostrils */}
       <circle cx="41" cy="60" r="2" fill="#7A5C3A" />
@@ -73,8 +83,8 @@ export function KawaiiMoose({ gameState }: KawaiiMooseProps) {
       <ellipse cx="20" cy="38" rx="3.5" ry="6" fill="#C4A67D" transform="rotate(-15 20 38)" />
       <ellipse cx="70" cy="38" rx="6" ry="9" fill="#9B7653" transform="rotate(15 70 38)" />
       <ellipse cx="70" cy="38" rx="3.5" ry="6" fill="#C4A67D" transform="rotate(15 70 38)" />
-      {/* Tear on loss */}
-      {mood === 'lost' && (
+      {/* Tear on sad */}
+      {mood === 'sad' && (
         <ellipse cx="60" cy="52" rx="2" ry="3.5" fill="#89CFF0" opacity="0.8" />
       )}
     </svg>

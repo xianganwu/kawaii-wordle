@@ -1,43 +1,49 @@
 import { useMemo } from 'react';
 import './Sparkles.css';
 
-function StarSvg({ size, color }: { size: number; color: string }) {
+function PetalSvg({ size, color }: { size: number; color: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 20 20" fill={color}>
-      <path d="M10 0 L12 7 L20 8 L14 13 L15 20 L10 16 L5 20 L6 13 L0 8 L8 7 Z" />
+      <path d="M10 0 Q15 5 15 12 Q15 18 10 20 Q5 18 5 12 Q5 5 10 0Z" />
     </svg>
   );
 }
 
-const COLORS = ['#FFD700', '#FFB6C1', '#c9a0dc', '#a8d8a8', '#f9d98c'];
+const COLORS = ['#FFB7C5', '#FF69B4', '#FFC0CB', '#FFD1DC', '#F4A7BB'];
 
 export function Sparkles() {
-  const sparkles = useMemo(
+  const petals = useMemo(
     () =>
-      Array.from({ length: 12 }, (_, i) => ({
+      Array.from({ length: 18 }, (_, i) => ({
         id: i,
         left: `${Math.random() * 100}%`,
-        top: `${Math.random() * 100}%`,
-        delay: `${Math.random() * 4}s`,
-        size: 8 + Math.random() * 12,
+        delay: `${Math.random() * 8}s`,
+        size: 8 + Math.random() * 8,
         color: COLORS[i % COLORS.length],
+        duration: `${5 + Math.random() * 3}s`,
+        drift: `${(Math.random() - 0.5) * 60}px`,
+        startRotation: `${Math.random() * 360}deg`,
       })),
     [],
   );
 
   return (
     <div className="sparkles-container">
-      {sparkles.map((s) => (
+      {petals.map((p) => (
         <div
-          key={s.id}
+          key={p.id}
           className="sparkle"
-          style={{
-            left: s.left,
-            top: s.top,
-            animationDelay: s.delay,
-          }}
+          style={
+            {
+              left: p.left,
+              animationDelay: p.delay,
+              animationDuration: p.duration,
+              '--drift': p.drift,
+              '--start-rotation': p.startRotation,
+            } as React.CSSProperties
+          }
         >
-          <StarSvg size={s.size} color={s.color} />
+          <PetalSvg size={p.size} color={p.color} />
         </div>
       ))}
     </div>

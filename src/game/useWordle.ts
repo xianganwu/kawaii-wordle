@@ -20,6 +20,7 @@ export interface WordleState {
   handleKey: (key: string) => void;
   shakeRow: boolean;
   revealRow: number | null;
+  revealTiles: EvaluatedTile[] | null;
   letterMap: Record<string, LetterState>;
 }
 
@@ -66,13 +67,14 @@ function buildLetterMap(guesses: EvaluatedTile[][]): Record<string, LetterState>
   return map;
 }
 
-export function useWordle() {
+export function useWordle(onReject?: (msg: string) => void) {
   const [answer] = useState(getDailyWord);
   const [guesses, setGuesses] = useState<EvaluatedTile[][]>([]);
   const [currentGuess, setCurrentGuess] = useState('');
   const [gameState, setGameState] = useState<GameState>({ status: 'playing' });
   const [shakeRow, setShakeRow] = useState(false);
   const [revealRow, setRevealRow] = useState<number | null>(null);
+  const [revealTiles, setRevealTiles] = useState<EvaluatedTile[] | null>(null);
 
   const letterMap = buildLetterMap(guesses);
 
@@ -87,8 +89,12 @@ export function useWordle() {
       }
 
       if (key === 'Enter') {
-        if (currentGuess.length !== WORD_LENGTH) return;
+        if (currentGuess.length !== WORD_LENGTH) {
+          onReject?.('Not enough letters');
+          return;
+        }
         if (!isValidWord(currentGuess)) {
+          onReject?.('Not in word list');
           setShakeRow(true);
           setTimeout(() => setShakeRow(false), 600);
           return;
@@ -97,11 +103,13 @@ export function useWordle() {
         const evaluated = evaluateGuess(currentGuess.toLowerCase(), answer);
         const turn = guesses.length + 1;
 
+        setRevealTiles(evaluated);
         setRevealRow(guesses.length);
         setTimeout(() => {
           setGuesses((prev) => [...prev, evaluated]);
           setCurrentGuess('');
           setRevealRow(null);
+          setRevealTiles(null);
 
           if (currentGuess.toLowerCase() === answer) {
             setGameState({ status: 'won', turn });
@@ -117,7 +125,7 @@ export function useWordle() {
         setCurrentGuess((g) => g + key.toLowerCase());
       }
     },
-    [answer, currentGuess, gameState.status, guesses.length, revealRow],
+    [answer, currentGuess, gameState.status, guesses.length, revealRow, onReject],
   );
 
   useEffect(() => {
@@ -136,6 +144,7 @@ export function useWordle() {
     handleKey,
     shakeRow,
     revealRow,
+    revealTiles,
     letterMap,
   } satisfies WordleState;
 }

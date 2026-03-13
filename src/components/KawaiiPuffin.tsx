@@ -1,18 +1,13 @@
-import type { GameState } from '../game/useWordle';
+import type { CharacterMood } from '../game/useCharacterMood';
 
 interface KawaiiPuffinProps {
-  gameState: GameState;
+  mood: CharacterMood;
 }
 
-export function KawaiiPuffin({ gameState }: KawaiiPuffinProps) {
-  const mood = gameState.status;
-
-  const animationClass =
-    mood === 'won' ? 'celebrate' : mood === 'lost' ? 'sad' : 'idle';
-
+export function KawaiiPuffin({ mood }: KawaiiPuffinProps) {
   return (
     <svg
-      className={`character ${animationClass}`}
+      className={`character ${mood}`}
       width="80"
       height="90"
       viewBox="0 0 80 90"
@@ -32,12 +27,27 @@ export function KawaiiPuffin({ gameState }: KawaiiPuffinProps) {
       <circle cx="50" cy="42" r="6" fill="white" />
       <circle cx="50" cy="42" r="3.5" fill="#2d2d2d" />
       <circle cx="51.5" cy="40.5" r="1.2" fill="white" />
-      {/* Sparkle eyes on win */}
-      {mood === 'won' && (
+      {/* Star eyes on celebrate/excited */}
+      {(mood === 'celebrate' || mood === 'excited' || mood === 'dance') && (
         <>
           <text x="26" y="46" fontSize="10" textAnchor="middle">&#x2728;</text>
           <text x="54" y="46" fontSize="10" textAnchor="middle">&#x2728;</text>
         </>
+      )}
+      {/* Disappointed: half-closed eyes */}
+      {mood === 'disappointed' && (
+        <>
+          <ellipse cx="30" cy="40" rx="6" ry="3" fill="#2d2d2d" opacity="0.6" />
+          <ellipse cx="50" cy="40" rx="6" ry="3" fill="#2d2d2d" opacity="0.6" />
+        </>
+      )}
+      {/* Curious: raised eyebrow */}
+      {mood === 'curious' && (
+        <line x1="47" y1="33" x2="54" y2="35" stroke="#2d2d2d" strokeWidth="2" strokeLinecap="round" />
+      )}
+      {/* Nervous: sweat drop */}
+      {mood === 'nervous' && (
+        <path d="M58 32 Q60 36 58 40 Q56 36 58 32Z" fill="#89CFF0" opacity="0.8" />
       )}
       {/* Beak */}
       <path d="M34 50 L40 58 L46 50 Z" fill="#FF8C42" />
@@ -52,8 +62,8 @@ export function KawaiiPuffin({ gameState }: KawaiiPuffinProps) {
       {/* Feet */}
       <ellipse cx="32" cy="86" rx="7" ry="3" fill="#FF8C42" />
       <ellipse cx="48" cy="86" rx="7" ry="3" fill="#FF8C42" />
-      {/* Tear on loss */}
-      {mood === 'lost' && (
+      {/* Tear on sad */}
+      {mood === 'sad' && (
         <ellipse cx="55" cy="50" rx="2" ry="3.5" fill="#89CFF0" opacity="0.8" />
       )}
     </svg>
